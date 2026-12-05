@@ -1,5 +1,8 @@
-﻿using System.Configuration;
-using System.Data;
+﻿using Microsoft.Extensions.DependencyInjection;
+using MVVM_FuelTracker.Services;
+using MVVM_FuelTracker.ViewModels;
+using MVVM_FuelTracker.Views;
+using System;
 using System.Windows;
 
 namespace MVVM_FuelTracker
@@ -9,6 +12,34 @@ namespace MVVM_FuelTracker
     /// </summary>
     public partial class App : Application
     {
+        private IServiceProvider _services = null!;
+
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+            var container = new ServiceCollection();
+            ConfigureServices(container);
+            _services = container.BuildServiceProvider();
+
+            var window = _services.GetRequiredService<MainWindow>();
+            window.DataContext = _services.GetRequiredService<MainViewModel>();
+            window.Show();
+        }
+
+        private static void ConfigureServices(IServiceCollection services)
+        {
+            services.AddSingleton<IFuelRepository, FuelRepository>();
+            services.AddSingleton<IDialogService, WpfDialogService>();
+            services.AddSingleton<INavigatoinService, NavigationService>();
+
+            services.AddSingleton<MainViewModel>();
+            services.AddSingleton<RecordListViewModel>();
+            services.AddTransient<RecordAddViewModel>();
+            services.AddTransient<RecordEditViewModel>();
+
+            services.AddSingleton<MainWindow>();
+        }
     }
 
 }

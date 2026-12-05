@@ -6,82 +6,18 @@
         xmlns:vm="clr-namespace:MVVM_FuelTracker.ViewModels"
         xmlns:local="clr-namespace:MVVM_FuelTracker"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Window.DataContext>
-        <vm:MainViewModel/>
-    </Window.DataContext>
-
-    <Grid Margin="10">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-
-        <GroupBox Grid.Row="0" Header="Новая запись" Margin="0,0,0,10" Padding="10">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition/>
-                    <ColumnDefinition/>
-                    <ColumnDefinition/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                    <TextBlock Text="Дата"/>
-                    <DatePicker SelectedDate="{Binding NewDate, UpdateSourceTrigger=PropertyChanged}"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Margin="5,0">
-                    <TextBlock Text="Пробег, км"/>
-                    <TextBox Text="{Binding NewMileage, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F0}}"/>
-                </StackPanel>
-                <StackPanel Grid.Column="2" Margin="5,0">
-                    <TextBlock Text="Литры"/>
-                    <TextBox Text="{Binding NewLiters, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F2}}"/>
-                </StackPanel>
-                <StackPanel Grid.Column="3" Margin="5,0">
-                    <TextBlock Text="Цена за литр, ₽"/>
-                    <TextBox Text="{Binding NewPricePerLiter, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F2}}"/>
-                </StackPanel>
-
-                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="10,0,5,0">
-                    <Button Content="Добавить" Command="{Binding AddRecordCommand}" Padding="10,3"/>
-                </StackPanel>
-                <StackPanel Grid.Column="5" VerticalAlignment="Bottom" Margin="5,0,0,0">
-                    <Button Content="Сброс" Command="{Binding ResetFormCommand}" Padding="10,3"/>
-                </StackPanel>
-            </Grid>
-        </GroupBox>
-
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10" HorizontalAlignment="Center">
-            <TextBlock Text="Общие затраты: " FontWeight="Bold"/>
-            <TextBlock Text="{Binding TotalExpense, StringFormat={}{0:F2} ₽}" Margin="0,0,30,0"/>
-            <TextBlock Text="Средний расход: " FontWeight="Bold"/>
-            <TextBlock Text="{Binding AverageConsumption, StringFormat={}{0:F2} л/100км}"/>
-        </StackPanel>
-
-        <DataGrid Grid.Row="2" ItemsSource="{Binding Records}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  CanUserAddRows="False">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Дата" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="*"/>
-                <DataGridTextColumn Header="Пробег, км" Binding="{Binding Mileage, StringFormat={}{0:F0}}" Width="*"/>
-                <DataGridTextColumn Header="Литры" Binding="{Binding Liters, StringFormat={}{0:F2}}" Width="*"/>
-                <DataGridTextColumn Header="Цена/л, ₽" Binding="{Binding PricePerLiter, StringFormat={}{0:F2}}" Width="*"/>
-                <DataGridTextColumn Header="Стоимость, ₽" Binding="{Binding RefuelCost, StringFormat={}{0:F2}}" Width="*"/>
-                <DataGridTemplateColumn Header="" Width="80">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <Button Content="Удалить"
-                                    Command="{Binding DataContext.RemoveRecordCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                    CommandParameter="{Binding}"/>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-            </DataGrid.Columns>
-        </DataGrid>
-    </Grid>
+        Title="MainWindow" Height="450" Width="800"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" BorderBrush="#DDD" BorderThickness="0,0,0,1" Padding="10">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Список заправок" Command="{Binding ShowListCommand}" Padding="10,4" Margin="0,0,5,0"/>
+                <Button Content="Добавить заправку" Command="{Binding ShowAddCommand}" Padding="10,4" Margin="0,0,5,0"/>
+                <Button Content="Назад" Command="{Binding GoBackCommand}" Padding="10,4"/>
+                <TextBlock Text="{Binding Navigation.CurrentViewModel.Title}"
+                           FontWeight="Bold" VerticalAlignment="Center" Margin="15,0,0,0"/>
+            </StackPanel>
+        </Border>
+        <ContentControl Content="{Binding Navigation.CurrentViewModel}" Margin="10"/>
+    </DockPanel>
 </Window>
