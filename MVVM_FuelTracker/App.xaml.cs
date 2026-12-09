@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using MVVM_FuelTracker.Data;
 using MVVM_FuelTracker.Services;
 using MVVM_FuelTracker.ViewModels;
 using MVVM_FuelTracker.Views;
@@ -12,7 +14,7 @@ namespace MVVM_FuelTracker
     /// </summary>
     public partial class App : Application
     {
-        private IServiceProvider _services = null!;
+       private IServiceProvider _services = null!;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -22,6 +24,10 @@ namespace MVVM_FuelTracker
             ConfigureServices(container);
             _services = container.BuildServiceProvider();
 
+            using var scope = _services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Database.EnsureCreated();
+
             var window = _services.GetRequiredService<MainWindow>();
             window.DataContext = _services.GetRequiredService<MainViewModel>();
             window.Show();
@@ -29,7 +35,12 @@ namespace MVVM_FuelTracker
 
         private static void ConfigureServices(IServiceCollection services)
         {
-            services.AddSingleton<IFuelRepository, FuelRepository>();
+            services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlServer(
+                    "Server=(localdb)\\mssqllocaldb;Database=FuelTrackerDb;" +
+                    "Trusted_Connection=True;TrustServerCertificate=True;"));
+
+            services.AddSingleton<IRefuelRepository, RefuelRepository>();
             services.AddSingleton<IDialogService, WpfDialogService>();
             services.AddSingleton<INavigatoinService, NavigationService>();
 

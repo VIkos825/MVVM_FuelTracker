@@ -11,9 +11,12 @@ namespace MVVM_FuelTracker.ViewModels
     {
         public override string Title => "Новая заправка";
 
-        public RecordAddViewModel(IFuelRepository repository, INavigatoinService navigation, IDialogService dialogs)
+        public RecordAddViewModel(IRefuelRepository repository, INavigatoinService navigation, IDialogService dialogs)
             : base(repository, navigation, dialogs) { }
 
-        protected override void SaveCore() => Repository.Add(BuildRecord());
+        protected override async Task SaveCoreAsync()
+        {
+            await Repository.AddAsync(BuildRecord());
+        }
     }
 }

@@ -1,32 +1,22 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MVVM_FuelTracker.Models
 {
     public partial class RefuelRecord : ObservableObject
     {
-        public Guid Id { get; init; } = Guid.NewGuid();
 
-        [ObservableProperty]
-        private DateTime date = DateTime.Today;
+        public int Id { get; set; }
 
-        [ObservableProperty]
-        private double mileage;
+        public DateTime Date { get; set; } = DateTime.Today;
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(RefuelCost))]
-        private double liters;
+        public double Mileage { get; set; }
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(RefuelCost))]
-        private double pricePerLiter;
+        public double Liters { get; set; }
+
+        public double PricePerLiter { get; set; }
+
         public double RefuelCost => Liters * PricePerLiter;
 
-        public void CopyFrom(RefuelRecord other)
-        {
-            Date = other.Date;
-            Mileage = other.Mileage;
-            Liters = other.Liters;
-            PricePerLiter = other.PricePerLiter;
-        }
     }
 }

@@ -12,7 +12,7 @@ namespace MVVM_FuelTracker.ViewModels
 {
     public abstract partial class RecordEditViewModelBase : ViewModelBase
     {
-        protected readonly IFuelRepository Repository;
+        protected readonly IRefuelRepository Repository;
         protected readonly INavigatoinService Navigation;
         protected readonly IDialogService Dialogs;
 
@@ -34,16 +34,15 @@ namespace MVVM_FuelTracker.ViewModels
 
         public double RefuelCost => Liters * PricePerLiter;
 
-        protected RecordEditViewModelBase(IFuelRepository repository, INavigatoinService navigation, IDialogService dialogs)
+        protected RecordEditViewModelBase(IRefuelRepository repository, INavigatoinService navigation, IDialogService dialogs)
         {
             Repository = repository;
             Navigation = navigation;
             Dialogs = dialogs;
         }
 
-        protected RefuelRecord BuildRecord(Guid? id = null) => new()
+        protected RefuelRecord BuildRecord() => new()
         {
-            Id = id ?? Guid.NewGuid(),
             Date = Date,
             Mileage = Mileage,
             Liters = Liters,
@@ -53,11 +52,11 @@ namespace MVVM_FuelTracker.ViewModels
         private bool CanSave() => Liters > 0 && PricePerLiter > 0 && Mileage >= 0;
 
         [RelayCommand(CanExecute = nameof(CanSave))]
-        private void Save()
+        private async Task SaveAsync()
         {
             try
             {
-                SaveCore();
+                await SaveCoreAsync();
                 Navigation.GoBack();
             }
             catch (Exception ex)
@@ -66,7 +65,7 @@ namespace MVVM_FuelTracker.ViewModels
             }
         }
 
-        protected abstract void SaveCore();
+        protected abstract Task SaveCoreAsync();
 
         [RelayCommand]
         private void Back() => Navigation.GoBack();

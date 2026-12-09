@@ -9,18 +9,19 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Navigation;
 
 namespace MVVM_FuelTracker.ViewModels
 {
     public partial class RecordListViewModel : ViewModelBase
     {
-        private readonly IFuelRepository _repository;
+        private readonly IRefuelRepository _repository;
         private readonly INavigatoinService _navigation;
         private readonly IDialogService _dialogs;
 
-        public override string Title => "Список заправок";
+        public ObservableCollection<RefuelRecord> Records { get; } = new();
 
-        public ObservableCollection<RefuelRecord> Records => _repository.Records;
+        public override string Title => "Список заправок";
 
         public double TotalExpense => Records.Sum(r => r.RefuelCost);
         public double TotalLiters => Records.Sum(r => r.Liters);
@@ -38,27 +39,34 @@ namespace MVVM_FuelTracker.ViewModels
             }
         }
 
-        public RecordListViewModel(IFuelRepository repository, INavigatoinService navigation, IDialogService dialogs)
+        public RecordListViewModel(IRefuelRepository repository, INavigatoinService navigation, IDialogService dialogs)
         {
             _repository = repository;
             _navigation = navigation;
             _dialogs = dialogs;
 
-            Records.CollectionChanged += OnCollectionChanged;
-            foreach (var record in Records)
-                record.PropertyChanged += OnItemChanged;
+            Records.CollectionChanged += (_, _) => Refresh();
+
+            _navigation.PropertyChanged += OnNavigationChanged;
         }
 
-        private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        private async void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.OldItems is not null)
-                foreach (RefuelRecord r in e.OldItems) r.PropertyChanged -= OnItemChanged;
-            if (e.NewItems is not null)
-                foreach (RefuelRecord r in e.NewItems) r.PropertyChanged += OnItemChanged;
+            if (e.PropertyName == nameof(INavigatoinService.CurrentViewModel)
+                && _navigation.CurrentViewModel == this)
+            {
+                await LoadDataAsync();
+            }
+        }
+
+        public async Task LoadDataAsync()
+        {
+            Records.Clear();
+            var data = await _repository.GetAllAsync();
+            foreach (var record in data)
+                Records.Add(record);
             Refresh();
         }
-
-        private void OnItemChanged(object? sender, PropertyChangedEventArgs e) => Refresh();
 
         private void Refresh()
         {
@@ -75,15 +83,16 @@ namespace MVVM_FuelTracker.ViewModels
         private void Edit(RefuelRecord? record)
         {
             if (record is null) return;
-            _navigation.NavigateTo<RecordEditViewModel>(vm => vm.Load(record.Id));
+            _navigation.NavigateTo<RecordEditViewModel>(vm => vm.Load(record));
         }
 
         [RelayCommand]
-        private void Delete(RefuelRecord? record)
+        private async Task DeleteAsync(RefuelRecord? record)
         {
             if (record is null) return;
             if (!_dialogs.Confirm($"Удалить заправку от {record.Date:dd.MM.yyyy}?", "Удаление записи")) return;
-            _repository.Remove(record);
+            await _repository.DeleteAsync(record.Id);
+            Records.Remove(record);
         }
     }
 }
