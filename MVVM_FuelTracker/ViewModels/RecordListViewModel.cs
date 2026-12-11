@@ -77,9 +77,6 @@ namespace MVVM_FuelTracker.ViewModels
         }
 
         [RelayCommand]
-        private void Add() => _navigation.NavigateTo<RecordAddViewModel>();
-
-        [RelayCommand]
         private void Edit(RefuelRecord? record)
         {
             if (record is null) return;

@@ -14,15 +14,10 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-            <Button Content="Добавить заправку" Command="{Binding AddCommand}" Padding="10,4"/>
-        </StackPanel>
-
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
             <TextBlock Text="Общие затраты: " FontWeight="Bold"/>
             <TextBlock Text="{Binding TotalExpense, StringFormat={}{0:F2} ₽}" Margin="0,0,20,0"/>
             <TextBlock Text="Средний расход: " FontWeight="Bold"/>
@@ -31,7 +26,7 @@
             <TextBlock Text="{Binding TotalLiters, StringFormat={}{0:F2} л}"/>
         </StackPanel>
 
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="1">
             <DataGrid ItemsSource="{Binding Records}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
